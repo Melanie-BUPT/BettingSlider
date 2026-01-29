@@ -204,25 +204,64 @@ public class AllActions {
   public static void mousePressed(int clickX, int clickY){
     if (clickX >= 50 && clickX <= 200 && clickY >= 300 && clickY <= 450) {
       AllActions.wagerPlaced = true;
-      String[] betOptions = {"1", "5", "10", "25", "100"};
-      int choice = JOptionPane.showOptionDialog(
-              null,
-              "Please enter your betting amount:",
-              "BETTING",
-              JOptionPane.DEFAULT_OPTION,
-              JOptionPane.PLAIN_MESSAGE,
-              null,
-              betOptions,
-              betOptions[0]
-      );
+      int maxBet = OrderFlow.currentBalance;
+      if (maxBet <= 0) {
+         JOptionPane.showMessageDialog(null, "You have no money left!");
+         return;
+      }
+      JPanel panel = new JPanel();
+      panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
 
-      int val = Integer.parseInt(betOptions[choice]);
-      OrderFlow.currentBet = val;
-      OrderFlow.currentBalance -= val;
-      try {
-        AllActions.initiateGame(); // Begin the round after placing a bet
-      } catch (Exception ex) {
-        throw new RuntimeException(ex);
+      JSlider slider = new JSlider(JSlider.HORIZONTAL, 1, maxBet, 1);
+      slider.setMajorTickSpacing(Math.max(1, maxBet / 5));
+      slider.setPaintTicks(true);
+      slider.setPaintLabels(true);
+
+      JTextField valueField = new JTextField(String.valueOf(slider.getValue()), 10);
+      
+      slider.addChangeListener(new ChangeListener() {
+          public void stateChanged(ChangeEvent e) {
+              valueField.setText(String.valueOf(slider.getValue()));
+          }
+      });
+
+      valueField.addKeyListener(new KeyAdapter() {
+          public void keyReleased(KeyEvent evt) {
+              try {
+                  String text = valueField.getText();
+                  if (!text.isEmpty()) {
+                      int val = Integer.parseInt(text);
+                      if (val >= 1 && val <= maxBet) {
+                          slider.setValue(val);
+                      }
+                  }
+              } catch (NumberFormatException e) {
+              }
+          }
+      });
+
+      panel.add(new JLabel("Select your bet amount:"));
+      panel.add(slider);
+      panel.add(valueField);
+
+      int result = JOptionPane.showConfirmDialog(null, panel, "Place Your Bet", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+
+      if (result == JOptionPane.OK_OPTION) {
+          try {
+              int val = Integer.parseInt(valueField.getText());
+              if (val < 1) val = 1;
+              if (val > maxBet) val = maxBet;
+              
+              OrderFlow.currentBet = val;
+              OrderFlow.currentBalance -= val;
+              try {
+                AllActions.initiateGame(); 
+              } catch (Exception ex) {
+                throw new RuntimeException(ex);
+              }
+          } catch (NumberFormatException e) {
+               JOptionPane.showMessageDialog(null, "Invalid bet amount.");
+          }
       }
     }
   }
