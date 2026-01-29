@@ -1,0 +1,20 @@
+# Docker files
+Dockerfile
+.dockerignore
+build_docker.sh
+run_docker.sh
+
+# Git
+.git
+.gitignore
+
+# IDE files
+.idea
+*.iml
+.vscode
+
+# Build artifacts
+*.class
+target/
+build/
+out/
